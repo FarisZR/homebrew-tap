@@ -1,8 +1,8 @@
 cask "whisper-stt-gnome-extension" do
-  version "b917481ae8e32d8db98e6ff6d0bc0330f65c628c"
-  sha256 "bf922a0ad99a389c512f2e4ae15744cdf036af34c636f255d741438617fa06e5"
+  version "75bda8106662198c8b78291b72d0e6dd8e1ab7f0"
+  sha256 "63e7cfd224602a2ad7c8a11f8ddab14beff15a30b50f1afd561e5a7866bcd06d"
 
-  url "https://github.com/FarisZR/whisper-stt-gnome-extension/releases/download/build-b917481ae8e32d8db98e6ff6d0bc0330f65c628c/whisper-stt-gnome-extension.tar.gz"
+  url "https://github.com/FarisZR/whisper-stt-gnome-extension/releases/download/build-75bda8106662198c8b78291b72d0e6dd8e1ab7f0/whisper-stt-gnome-extension.tar.gz"
   name "Whisper STT GNOME Extension"
   desc "GNOME dictation using an OpenAI-compatible speech-to-text endpoint"
   homepage "https://github.com/FarisZR/whisper-stt-gnome-extension"
