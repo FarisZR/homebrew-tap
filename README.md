@@ -23,7 +23,7 @@ brew install --cask komodo-agentic-cli
 brew install --cask whisper-stt-gnome-extension
 brew install --cask knocker-gnome
 brew install --cask jabra-gnome-integration
-brew install --cask wisp
+brew install --cask selo
 ```
 
 | Package | Command | Project and usage |
@@ -34,7 +34,7 @@ brew install --cask wisp
 | `jabra-gnome-integration` | Jabra headset integration | [Jabra GNOME Integration](https://github.com/FarisZR/jabra-gnome-integration) |
 | `knocker-gnome` | Stable GNOME Quick Settings | [Knocker GNOME Extension](https://github.com/FarisZR/knocker-gnome) |
 | `knocker-gnome@main` | Latest main commit | [Development prerelease](https://github.com/FarisZR/knocker-gnome/releases/tag/%40main) |
-| `wisp` | `wisp`, `wisp-app`, GNOME integration | [Wisp](https://github.com/FarisZR/wisp) |
+| `selo` | `selo`, `selo-app`, GNOME integration | [Selo](https://github.com/FarisZR/selo) |
 
 The dictation extension requires GNOME Shell 49, 50 or 51. It installs into
 `~/.local/share/gnome-shell/extensions/whisper-stt@fariszr.com` for the user
@@ -71,19 +71,19 @@ Back up an existing manual installation before installing the cask, then log out
 and back in and run `gnome-extensions enable jabra-integration@fariszr.com`.
 See the project README for GSettings commands; there is no preferences window.
 
-Wisp installs the `wisp` daemon/CLI, the GTK 4 / libadwaita `wisp-app` window,
+Selo installs the `selo` daemon/CLI, the GTK 4 / libadwaita `selo-app` window,
 the GNOME Shell Quick Settings extension (GNOME Shell 48–51), the Files
-("Send to") context menu, and the `wisp.service` systemd user unit. Enable the
+("Send to") context menu, and the `selo.service` systemd user unit. Enable the
 service and extension once after installation:
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now wisp.service
-gnome-extensions enable wisp@fariszr.github.io
+systemctl --user enable --now selo.service
+gnome-extensions enable selo@fariszr.github.io
 ```
 
 For the Files context menu, install your distribution's `nautilus-python`
-package and restart Files (`nautilus -q`). Upgrading restarts `wisp.service`
+package and restart Files (`nautilus -q`). Upgrading restarts `selo.service`
 automatically when it is already running.
 
 ## Update

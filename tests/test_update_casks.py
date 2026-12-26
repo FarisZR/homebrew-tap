@@ -148,19 +148,19 @@ class ReleaseValidation(unittest.TestCase):
         self.assertIn('version "2.2.0-agentic"', cask)
         self.assertIn('binary "km-#{arch}", target: "km"', cask)
 
-    def test_wisp_desktop_cask_renders_binaries_and_gnome_artifacts(self):
-        cask = updater.render_cask("wisp", release("wisp", "v3.0.0"))
-        self.assertIn('version "3.0.0"', cask)
-        self.assertIn('wisp-linux-#{arch}.tar.gz"', cask)
-        self.assertIn('binary "wisp"', cask)
-        self.assertIn('binary "app/wisp-app", target: "wisp-app"', cask)
-        self.assertIn('target: "~/.local/share/gnome-shell/extensions/wisp@fariszr.github.io"', cask)
-        self.assertIn('target: "~/.local/share/nautilus-python/extensions/wisp-nautilus.py"', cask)
-        self.assertIn('target: "~/.config/systemd/user/wisp.service"', cask)
-        data = release("wisp", "v3.0.0")
+    def test_selo_desktop_cask_renders_binaries_and_gnome_artifacts(self):
+        cask = updater.render_cask("selo", release("selo", "v0.1.0"))
+        self.assertIn('version "0.1.0"', cask)
+        self.assertIn('selo-linux-#{arch}.tar.gz"', cask)
+        self.assertIn('binary "selo"', cask)
+        self.assertIn('binary "app/selo-app", target: "selo-app"', cask)
+        self.assertIn('target: "~/.local/share/gnome-shell/extensions/selo@fariszr.github.io"', cask)
+        self.assertIn('target: "~/.local/share/nautilus-python/extensions/selo-nautilus.py"', cask)
+        self.assertIn('target: "~/.config/systemd/user/selo.service"', cask)
+        data = release("selo", "v0.1.0")
         data["assets"].pop()
         with self.assertRaisesRegex(ValueError, "missing"):
-            updater.render_cask("wisp", data)
+            updater.render_cask("selo", data)
 
     def test_no_files_written_when_one_release_is_incomplete(self):
         first = release("komodo-agentic-cli")
