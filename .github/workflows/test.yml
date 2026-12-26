@@ -89,4 +89,17 @@ jobs:
           test -f "$extension/schemas/gschemas.compiled"
           brew uninstall --cask jabra-gnome-integration
           test ! -e "$extension"
+          brew install --cask wisp
+          wisp --help
+          extension="$HOME/.local/share/gnome-shell/extensions/wisp@fariszr.github.io"
+          test -f "$extension/extension.js"
+          test -f "$HOME/.local/share/nautilus-python/extensions/wisp-nautilus.py"
+          test -f "$HOME/.config/systemd/user/wisp.service"
+          grep -q "/home/linuxbrew/.linuxbrew/bin/wisp" "$HOME/.config/systemd/user/wisp.service"
+          grep -q "/home/linuxbrew/.linuxbrew/bin/wisp-app" "$HOME/.local/share/applications/io.github.fariszr.Wisp.desktop"
+          brew reinstall --cask wisp
+          test -f "$extension/extension.js"
+          brew uninstall --cask wisp
+          test ! -e "$extension"
+          test ! -e "$HOME/.config/systemd/user/wisp.service"
           brew uninstall --cask komodo-agentic-cli knocker-cli
