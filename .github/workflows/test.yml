@@ -89,17 +89,27 @@ jobs:
           test -f "$extension/schemas/gschemas.compiled"
           brew uninstall --cask jabra-gnome-integration
           test ! -e "$extension"
-          brew install --cask selo
+          brew install --cask selo-cli
           selo --help
+          test -f "$HOME/.config/systemd/user/selo.service"
+          test -f "$HOME/.local/share/dbus-1/services/io.github.fariszr.Selo.service"
+          grep -q "/home/linuxbrew/.linuxbrew/bin/selo" "$HOME/.config/systemd/user/selo.service"
           extension="$HOME/.local/share/gnome-shell/extensions/selo@fariszr.github.io"
+          test ! -e "$extension"
+          test ! -e "$HOME/.local/share/nautilus-python/extensions/selo-nautilus.py"
+          test ! -e "$HOME/.local/share/applications/io.github.fariszr.Selo.desktop"
+          brew install --cask selo-gnome
           test -f "$extension/extension.js"
           test -f "$HOME/.local/share/nautilus-python/extensions/selo-nautilus.py"
-          test -f "$HOME/.config/systemd/user/selo.service"
-          grep -q "/home/linuxbrew/.linuxbrew/bin/selo" "$HOME/.config/systemd/user/selo.service"
           grep -q "/home/linuxbrew/.linuxbrew/bin/selo-app" "$HOME/.local/share/applications/io.github.fariszr.Selo.desktop"
-          brew reinstall --cask selo
+          brew reinstall --cask selo-gnome
           test -f "$extension/extension.js"
-          brew uninstall --cask selo
+          brew uninstall --cask selo-gnome
           test ! -e "$extension"
+          test -f "$HOME/.config/systemd/user/selo.service"
+          selo --help
+          brew reinstall --cask selo-cli
+          test -f "$HOME/.config/systemd/user/selo.service"
+          brew uninstall --cask selo-cli
           test ! -e "$HOME/.config/systemd/user/selo.service"
           brew uninstall --cask komodo-agentic-cli knocker-cli

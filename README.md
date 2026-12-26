@@ -23,7 +23,8 @@ brew install --cask komodo-agentic-cli
 brew install --cask whisper-stt-gnome-extension
 brew install --cask knocker-gnome
 brew install --cask jabra-gnome-integration
-brew install --cask selo
+brew install --cask selo-cli
+brew install --cask selo-gnome
 ```
 
 | Package | Command | Project and usage |
@@ -34,7 +35,8 @@ brew install --cask selo
 | `jabra-gnome-integration` | Jabra headset integration | [Jabra GNOME Integration](https://github.com/FarisZR/jabra-gnome-integration) |
 | `knocker-gnome` | Stable GNOME Quick Settings | [Knocker GNOME Extension](https://github.com/FarisZR/knocker-gnome) |
 | `knocker-gnome@main` | Latest main commit | [Development prerelease](https://github.com/FarisZR/knocker-gnome/releases/tag/%40main) |
-| `selo` | `selo`, `selo-app`, GNOME integration | [Selo](https://github.com/FarisZR/selo) |
+| `selo-cli` | `selo` | [Selo](https://github.com/FarisZR/selo) headless CLI & service |
+| `selo-gnome` | `selo-app`, GNOME integration | [Selo](https://github.com/FarisZR/selo) GNOME Quick Settings, app & Files menu |
 
 The dictation extension requires GNOME Shell 49, 50 or 51. It installs into
 `~/.local/share/gnome-shell/extensions/whisper-stt@fariszr.com` for the user
@@ -71,20 +73,31 @@ Back up an existing manual installation before installing the cask, then log out
 and back in and run `gnome-extensions enable jabra-integration@fariszr.com`.
 See the project README for GSettings commands; there is no preferences window.
 
-Selo installs the `selo` daemon/CLI, the GTK 4 / libadwaita `selo-app` window,
-the GNOME Shell Quick Settings extension (GNOME Shell 48–51), the Files
-("Send to") context menu, and the `selo.service` systemd user unit. Enable the
-service and extension once after installation:
+Selo is split into two packages so headless servers and agents can run the CLI
+without desktop files:
 
-```bash
-systemctl --user daemon-reload
-systemctl --user enable --now selo.service
-gnome-extensions enable selo@fariszr.github.io
-```
+- `selo-cli` installs the `selo` binary, the `selo.service` systemd user unit,
+  and its D-Bus activation file. Enable the service once with:
 
-For the Files context menu, install your distribution's `nautilus-python`
-package and restart Files (`nautilus -q`). Upgrading restarts `selo.service`
-automatically when it is already running.
+  ```bash
+  systemctl --user daemon-reload
+  systemctl --user enable --now selo.service
+  ```
+
+  On headless servers, keep it running after logout with
+  `loginctl enable-linger "$USER"`. Upgrading restarts `selo.service`
+  automatically when it is already running.
+
+- `selo-gnome` (optional) installs the GTK 4 / libadwaita `selo-app` window, the
+  GNOME Shell Quick Settings extension (GNOME Shell 48–51), and the Files
+  ("Send to") context menu. Enable the extension once with:
+
+  ```bash
+  gnome-extensions enable selo@fariszr.github.io
+  ```
+
+  For the Files context menu, install your distribution's `nautilus-python`
+  package and restart Files (`nautilus -q`).
 
 ## Update
 

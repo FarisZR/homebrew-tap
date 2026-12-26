@@ -148,19 +148,38 @@ class ReleaseValidation(unittest.TestCase):
         self.assertIn('version "2.2.0-agentic"', cask)
         self.assertIn('binary "km-#{arch}", target: "km"', cask)
 
-    def test_selo_desktop_cask_renders_binaries_and_gnome_artifacts(self):
-        cask = updater.render_cask("selo", release("selo", "v0.1.0"))
-        self.assertIn('version "0.1.0"', cask)
-        self.assertIn('selo-linux-#{arch}.tar.gz"', cask)
-        self.assertIn('binary "selo"', cask)
-        self.assertIn('binary "app/selo-app", target: "selo-app"', cask)
-        self.assertIn('target: "~/.local/share/gnome-shell/extensions/selo@fariszr.github.io"', cask)
-        self.assertIn('target: "~/.local/share/nautilus-python/extensions/selo-nautilus.py"', cask)
-        self.assertIn('target: "~/.config/systemd/user/selo.service"', cask)
-        data = release("selo", "v0.1.0")
-        data["assets"].pop()
+    def test_selo_cli_and_gnome_casks_are_separate(self):
+        cli = updater.render_cask("selo-cli", release("selo-cli", "v0.2.0"))
+        self.assertIn('version "0.2.0"', cli)
+        self.assertIn('selo-cli-linux-#{arch}.tar.gz"', cli)
+        self.assertIn('binary "selo"', cli)
+        self.assertIn('target: "~/.config/systemd/user/selo.service"', cli)
+        self.assertIn('target: "~/.local/share/dbus-1/services/io.github.fariszr.Selo.service"', cli)
+        self.assertIn('loginctl enable-linger "$USER"', cli)
+        self.assertNotIn("gnome-shell", cli)
+        self.assertNotIn("selo-app", cli)
+        self.assertNotIn("nautilus", cli)
+
+        cli_missing = release("selo-cli", "v0.2.0")
+        cli_missing["assets"].pop()
         with self.assertRaisesRegex(ValueError, "missing"):
-            updater.render_cask("selo", data)
+            updater.render_cask("selo-cli", cli_missing)
+
+        gnome = updater.render_cask("selo-gnome", release("selo-gnome", "v0.2.0"))
+        self.assertIn('version "0.2.0"', gnome)
+        self.assertIn('selo-gnome.tar.gz"', gnome)
+        self.assertIn('sha256 "' + "a" * 64 + '"', gnome)
+        self.assertIn('binary "app/selo-app", target: "selo-app"', gnome)
+        self.assertIn('target: "~/.local/share/gnome-shell/extensions/selo@fariszr.github.io"', gnome)
+        self.assertIn('target: "~/.local/share/nautilus-python/extensions/selo-nautilus.py"', gnome)
+        self.assertIn("brew install --cask fariszr/tap/selo-cli", gnome)
+        self.assertNotIn("arch ", gnome)
+        self.assertNotIn("selo.service", gnome)
+
+        gnome_missing = release("selo-gnome", "v0.2.0")
+        gnome_missing["assets"] = []
+        with self.assertRaisesRegex(ValueError, "missing selo-gnome.tar.gz"):
+            updater.render_cask("selo-gnome", gnome_missing)
 
     def test_no_files_written_when_one_release_is_incomplete(self):
         first = release("komodo-agentic-cli")
