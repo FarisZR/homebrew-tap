@@ -1,13 +1,14 @@
 cask "selo-gnome" do
-  version "0.2.0"
-  sha256 "8f43b42293b6ac7495b231c801ab5a328299d8737cd0022776423507407e100e"
+  version "0.3.0"
+  sha256 "612eec6bb5a693522dcc3d24845c6b7bcb8a043bb153baddd612ea1d24bf4fb8"
 
-  url "https://github.com/FarisZR/selo/releases/download/v0.2.0/selo-gnome.tar.gz"
+  url "https://github.com/FarisZR/selo/releases/download/v0.3.0/selo-gnome.tar.gz"
   name "Selo GNOME Integration"
   desc "GNOME Quick Settings, desktop app, and Files menu for Selo"
   homepage "https://github.com/FarisZR/selo"
 
   depends_on :linux
+  depends_on cask: "fariszr/tap/selo-cli"
 
   binary "app/selo-app", target: "selo-app"
 
@@ -24,17 +25,23 @@ cask "selo-gnome" do
   artifact "data/icons/hicolor/symbolic/apps/io.github.fariszr.Selo-symbolic.svg",
            target: "~/.local/share/icons/hicolor/symbolic/apps/io.github.fariszr.Selo-symbolic.svg"
 
-  preflight do
-    bin_dir = "#{HOMEBREW_PREFIX}/bin"
-    desktop = staged_path/"data/io.github.fariszr.Selo.desktop"
-    desktop.write(desktop.read.sub(/^Exec=selo-app/, "Exec=#{bin_dir}/selo-app"))
+  preflight_steps do
+    inreplace "data/io.github.fariszr.Selo.desktop", /^Exec=selo-app/, "Exec={{HOMEBREW_PREFIX}}/bin/selo-app"
+  end
+
+  postflight_steps do
+    run "gnome-extensions",
+        args:         ["enable", "selo@fariszr.github.io"],
+        must_succeed: false,
+        print_stderr: false
   end
 
   caveats <<~EOS
     Requires GNOME Shell 48/49/50/51 for the Quick Settings extension.
-    Install the CLI and background service separately:
-      brew install --cask fariszr/tap/selo-cli
-    Log out and back in if needed, then enable the extension:
+    selo-cli and the selo.service background service are installed and
+    started automatically. Turn the service off anytime from Preferences
+    or with `selo service disable`.
+    Log out and back in if needed to load the extension:
       gnome-extensions enable selo@fariszr.github.io
     For the Files ("Send to") context menu, install your distribution's
     nautilus-python package and restart Files (nautilus -q).

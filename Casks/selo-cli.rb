@@ -1,11 +1,11 @@
 cask "selo-cli" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.2.0"
-  sha256 arm64_linux:  "cf86502fd48d25256a7ae777ab78dfdc5a1620e8d73a57da038f5eeb58bfef8a",
-         x86_64_linux: "98914ed13be02f48ac199c4c2eeccea5c5899029a84679f0293d4e926fe3ab9e"
+  version "0.3.0"
+  sha256 arm64_linux:  "042aa230d9d208c6eabada43c1e507cdd895f2d4aa0d893061c51affc40f0751",
+         x86_64_linux: "bf4f6620b553de17c97160937105c2c2eb3c1ef9d0bbac538247d01210538577"
 
-  url "https://github.com/FarisZR/selo/releases/download/v0.2.0/selo-cli-linux-#{arch}.tar.gz"
+  url "https://github.com/FarisZR/selo/releases/download/v0.3.0/selo-cli-linux-#{arch}.tar.gz"
   name "Selo CLI"
   desc "Headless CLI and background service for the Selo device network"
   homepage "https://github.com/FarisZR/selo"
@@ -19,32 +19,40 @@ cask "selo-cli" do
   artifact "data/selo.service",
            target: "~/.config/systemd/user/selo.service"
 
-  preflight do
-    bin_dir = "#{HOMEBREW_PREFIX}/bin"
-    %w[data/selo.service data/io.github.fariszr.Selo.service].each do |rel|
-      path = staged_path/rel
-      path.write(path.read.gsub("/usr/bin/selo", "#{bin_dir}/selo"))
-    end
+  preflight_steps do
+    inreplace "data/selo.service", "/usr/bin/selo", "{{HOMEBREW_PREFIX}}/bin/selo"
+    inreplace "data/io.github.fariszr.Selo.service", "/usr/bin/selo", "{{HOMEBREW_PREFIX}}/bin/selo"
   end
 
-  postflight do
-    system "systemctl", "--user", "daemon-reload", out: File::NULL, err: File::NULL
-    if system("systemctl", "--user", "is-active", "--quiet", "selo.service", out: File::NULL, err: File::NULL)
-      system "systemctl", "--user", "restart", "selo.service", out: File::NULL, err: File::NULL
+  postflight_steps do
+    run "bin/selo",
+        base:           :homebrew_prefix,
+        args:           ["service", "setup", "--quiet"],
+        writable_paths: ["~/.config/systemd/user", "~/.config/selo", "/run/user"],
+        must_succeed:   false
+  end
+
+  uninstall_preflight_steps do
+    if_path_exists "bin/selo", base: :homebrew_prefix do
+      run "bin/selo",
+          base:           :homebrew_prefix,
+          args:           ["service", "teardown", "--quiet"],
+          writable_paths: ["~/.config/systemd/user", "/run/user"],
+          must_succeed:   false,
+          print_stderr:   false
     end
-  rescue Errno::ENOENT
-    nil
   end
 
   caveats <<~EOS
-    Enable the background service once:
-      systemctl --user daemon-reload
-      systemctl --user enable --now selo.service
+    The background service (selo.service) is set up and started automatically.
+    Check or turn it off anytime with:
+      selo service status
+      selo service disable
     On a headless server, keep it running after logout with:
       loginctl enable-linger "$USER"
     Join your device network with:
       selo pair
-    For GNOME desktop integration, install separately:
+    For GNOME desktop integration (which also installs selo-cli), run:
       brew install --cask fariszr/tap/selo-gnome
   EOS
 end

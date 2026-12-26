@@ -73,31 +73,21 @@ Back up an existing manual installation before installing the cask, then log out
 and back in and run `gnome-extensions enable jabra-integration@fariszr.com`.
 See the project README for GSettings commands; there is no preferences window.
 
-Selo is split into two packages so headless servers and agents can run the CLI
-without desktop files:
+Selo offers a one-command GNOME desktop install and a separate headless CLI
+package for servers and agents:
 
-- `selo-cli` installs the `selo` binary, the `selo.service` systemd user unit,
-  and its D-Bus activation file. Enable the service once with:
-
-  ```bash
-  systemctl --user daemon-reload
-  systemctl --user enable --now selo.service
-  ```
-
-  On headless servers, keep it running after logout with
-  `loginctl enable-linger "$USER"`. Upgrading restarts `selo.service`
-  automatically when it is already running.
-
-- `selo-gnome` (optional) installs the GTK 4 / libadwaita `selo-app` window, the
-  GNOME Shell Quick Settings extension (GNOME Shell 48–51), and the Files
-  ("Send to") context menu. Enable the extension once with:
-
-  ```bash
-  gnome-extensions enable selo@fariszr.github.io
-  ```
-
+- `selo-gnome` installs `selo-cli` (and automatically starts `selo.service`),
+  the GTK 4 / libadwaita `selo-app` window, the GNOME Shell Quick Settings
+  extension (GNOME Shell 48–51), and the Files ("Send to") context menu. Turn
+  the service off anytime from Preferences or with `selo service disable`.
   For the Files context menu, install your distribution's `nautilus-python`
   package and restart Files (`nautilus -q`).
+
+- `selo-cli` (standalone for headless servers) installs only the `selo` binary,
+  the `selo.service` systemd user unit, and its D-Bus activation file, and sets
+  up and starts `selo.service` automatically. Check or toggle it anytime with
+  `selo service status|disable|enable`. On headless servers, keep it running
+  after logout with `loginctl enable-linger "$USER"`.
 
 ## Update
 
