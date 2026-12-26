@@ -7,11 +7,10 @@ cask "selo-gnome" do
   desc "GNOME Quick Settings, desktop app, and Files menu for Selo"
   homepage "https://github.com/FarisZR/selo"
 
-  depends_on :linux
   depends_on cask: "fariszr/tap/selo-cli"
+  depends_on :linux
 
   binary "app/selo-app", target: "selo-app"
-
   artifact "selo@fariszr.github.io",
            target: "~/.local/share/gnome-shell/extensions/selo@fariszr.github.io"
   artifact "nautilus/selo-nautilus.py",
@@ -30,10 +29,18 @@ cask "selo-gnome" do
   end
 
   postflight_steps do
-    run "gnome-extensions",
-        args:         ["enable", "selo@fariszr.github.io"],
-        must_succeed: false,
-        print_stderr: false
+    run "/bin/sh",
+        args:           [
+          "-c",
+          'export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-${HOMEBREW_XDG_RUNTIME_DIR:-/run/user/$(id -u)}}"; ' \
+          '[ -n "${DBUS_SESSION_BUS_ADDRESS:-$HOMEBREW_DBUS_SESSION_BUS_ADDRESS}" ] && ' \
+          'export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$HOMEBREW_DBUS_SESSION_BUS_ADDRESS}"; ' \
+          'exec gnome-extensions enable selo@fariszr.github.io',
+        ],
+        writable_paths: ["/run/user"],
+        network_access: true,
+        must_succeed:   false,
+        print_stderr:   false
   end
 
   caveats <<~EOS

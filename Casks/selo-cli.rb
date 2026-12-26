@@ -13,7 +13,6 @@ cask "selo-cli" do
   depends_on :linux
 
   binary "selo"
-
   artifact "data/io.github.fariszr.Selo.service",
            target: "~/.local/share/dbus-1/services/io.github.fariszr.Selo.service"
   artifact "data/selo.service",
@@ -25,19 +24,33 @@ cask "selo-cli" do
   end
 
   postflight_steps do
-    run "bin/selo",
-        base:           :homebrew_prefix,
-        args:           ["service", "setup", "--quiet"],
-        writable_paths: ["~/.config/systemd/user", "~/.config/selo", "/run/user"],
-        must_succeed:   false
+    unless_path_exists ".config/selo/service-disabled", base: :home do
+      run "/bin/sh",
+          args:           [
+            "-c",
+            'export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-${HOMEBREW_XDG_RUNTIME_DIR:-/run/user/$(id -u)}}"; ' \
+            '[ -n "${DBUS_SESSION_BUS_ADDRESS:-$HOMEBREW_DBUS_SESSION_BUS_ADDRESS}" ] && ' \
+            'export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$HOMEBREW_DBUS_SESSION_BUS_ADDRESS}"; ' \
+            'exec "{{HOMEBREW_PREFIX}}/bin/selo" service setup --quiet',
+          ],
+          writable_paths: ["~/.config/systemd/user", "~/.config/selo", "/run/user"],
+          network_access: true,
+          must_succeed:   false
+    end
   end
 
   uninstall_preflight_steps do
     if_path_exists "bin/selo", base: :homebrew_prefix do
-      run "bin/selo",
-          base:           :homebrew_prefix,
-          args:           ["service", "teardown", "--quiet"],
+      run "/bin/sh",
+          args:           [
+            "-c",
+            'export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-${HOMEBREW_XDG_RUNTIME_DIR:-/run/user/$(id -u)}}"; ' \
+            '[ -n "${DBUS_SESSION_BUS_ADDRESS:-$HOMEBREW_DBUS_SESSION_BUS_ADDRESS}" ] && ' \
+            'export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$HOMEBREW_DBUS_SESSION_BUS_ADDRESS}"; ' \
+            'exec "{{HOMEBREW_PREFIX}}/bin/selo" service teardown --quiet',
+          ],
           writable_paths: ["~/.config/systemd/user", "/run/user"],
+          network_access: true,
           must_succeed:   false,
           print_stderr:   false
     end
