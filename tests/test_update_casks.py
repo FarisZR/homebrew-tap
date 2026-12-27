@@ -160,6 +160,9 @@ class ReleaseValidation(unittest.TestCase):
         older = self.mac_release("v1.9.0")
         mac = self.mac_release("v1.10.0")
         linux = release("selo", "v1.11.0")
+        for asset in linux["assets"]:
+            if asset["name"] == "selo-cli-linux-x86_64.tar.gz":
+                asset["digest"] = "sha256:" + "b" * 64
         incomplete = release("selo", "v1.12.0")
         incomplete["assets"].pop()
         pending = self.mac_release("v1.13.0")
@@ -181,7 +184,8 @@ class ReleaseValidation(unittest.TestCase):
         self.assertNotIn("systemd", apple)
         self.assertIn('version "1.11.0"', linux_part)
         self.assertIn('/v1.11.0/selo-cli-linux-#{arch}.tar.gz', linux_part)
-        self.assertIn("a" * 64, linux_part)
+        self.assertRegex(linux_part, r'arm64_linux:\s+"a{64}"')
+        self.assertRegex(linux_part, r'x86_64_linux:\s+"b{64}"')
         self.assertIn('binary "selo"', linux_part)
         self.assertNotIn("auto_updates", linux_part)
         self.assertNotIn("Selo.app", linux_part)
