@@ -25,6 +25,14 @@ Packages are downloaded directly from each source repository's GitHub Releases.
 | `whisper-stt-gnome-extension` | `FarisZR/whisper-stt-gnome-extension` | `whisper-stt-gnome-extension.tar.gz` | Same portable asset |
 | `jabra-gnome-integration` | `FarisZR/jabra-gnome-integration` | `jabra-gnome-integration.tar.gz` | Same portable asset |
 | `knocker-gnome` | `FarisZR/knocker-gnome` | `knocker-gnome.tar.gz` | Same portable asset |
+| `selo` on Linux | `FarisZR/selo` | `selo-cli-linux-arm64.tar.gz` | `selo-cli-linux-x86_64.tar.gz` |
+| `selo` on macOS | `FarisZR/selo` | `Selo-macOS.dmg` | Same universal image |
+
+Selo's platforms can ship at different times. Each OS block pins the newest
+stable version with all its downloads. The Linux branch needs both archives
+on the same release. The cask requires Linux until a stable Mac image exists.
+Only macOS uses the app's automatic updater. The previous Linux token
+`selo-cli` maps to `selo` in `cask_renames.json`.
 
 Knocker's `.goreleaser.yml` uses GoReleaser v2, fixes
 `project_name: knocker-cli`, maps `amd64` to `x86_64` in archive names, and

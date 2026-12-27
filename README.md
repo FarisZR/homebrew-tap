@@ -15,17 +15,22 @@ brew trust fariszr/tap
 
 ## Install
 
-On macOS, once the first stable Selo disk image is published, run
+Selo uses one package name for Linux and macOS.
 
 ```bash
 brew install --cask fariszr/tap/selo
 ```
 
-The cask installs Selo.app and links its bundled `selo` command. Open Selo to
-allow its background agent. The app handles updates for both. The tap follows
-the newest stable GitHub release with a complete download for each platform.
+On Linux this installs the CLI and background service. Homebrew recognizes
+the previous `selo-cli` name through the tap's rename map. Run `brew update`
+before upgrading. If Homebrew asks for trust, use the new cask name.
 
-On Linux, install the packages you want.
+Mac support becomes available when the first stable Selo disk image is
+published. On macOS the same command installs Selo.app and links the bundled
+`selo` command. Open Selo to allow its background agent. The app handles
+updates for the entire bundle.
+
+Other Linux packages are available separately.
 
 ```bash
 brew install --cask knocker-cli
@@ -33,7 +38,6 @@ brew install --cask komodo-agentic-cli
 brew install --cask whisper-stt-gnome-extension
 brew install --cask knocker-gnome
 brew install --cask jabra-gnome-integration
-brew install --cask selo-cli
 ```
 
 | Package | Command | Project and usage |
@@ -44,8 +48,7 @@ brew install --cask selo-cli
 | `jabra-gnome-integration` | Jabra headset integration | [Jabra GNOME Integration](https://github.com/FarisZR/jabra-gnome-integration) |
 | `knocker-gnome` | Stable GNOME Quick Settings | [Knocker GNOME Extension](https://github.com/FarisZR/knocker-gnome) |
 | `knocker-gnome@main` | Latest main commit | [Development prerelease](https://github.com/FarisZR/knocker-gnome/releases/tag/%40main) |
-| `selo` (macOS) | `selo` | [Selo for Mac](https://github.com/FarisZR/selo#install-on-macos) and bundled CLI |
-| `selo-cli` | `selo` | [Selo](https://github.com/FarisZR/selo) headless CLI & service |
+| `selo` | `selo` | [Selo](https://github.com/FarisZR/selo) for Linux and macOS |
 
 The dictation extension requires GNOME Shell 49, 50 or 51. It installs into
 `~/.local/share/gnome-shell/extensions/whisper-stt@fariszr.com` for the user
@@ -82,7 +85,7 @@ Back up an existing manual installation before installing the cask, then log out
 and back in and run `gnome-extensions enable jabra-integration@fariszr.com`.
 See the project README for GSettings commands; there is no preferences window.
 
-Selo’s `selo-cli` installs the CLI, systemd user service and D-Bus activation
+On Linux, `selo` installs the CLI, systemd user service and D-Bus activation
 files. The service starts automatically. Use `selo service status`,
 `selo service disable` or `selo service enable` to manage it. On headless
 servers, keep it running after logout with `loginctl enable-linger "$USER"`.
@@ -90,7 +93,7 @@ servers, keep it running after logout with `loginctl enable-linger "$USER"`.
 The [Selo GNOME app](https://github.com/FarisZR/selo#install-on-linux)
 ships through Flatpak, including Quick Settings and the Files menu. If you
 used the old cask, remove it with `brew uninstall --cask selo-gnome` and
-keep `selo-cli` installed. Your devices and transfers stay with the service.
+keep `selo` installed. Your devices and transfers stay with the service.
 
 ## Update
 

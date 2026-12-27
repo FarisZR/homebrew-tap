@@ -89,7 +89,7 @@ jobs:
           test -f "$extension/schemas/gschemas.compiled"
           brew uninstall --cask jabra-gnome-integration
           test ! -e "$extension"
-          brew install --cask selo-cli
+          brew install --cask selo
           selo --help
           selo service status
           test -f "$HOME/.config/systemd/user/selo.service"
@@ -100,15 +100,15 @@ jobs:
           test ! -e "$HOME/.local/share/nautilus-python/extensions/selo-nautilus.py"
           test ! -e "$HOME/.local/share/applications/io.github.fariszr.Selo.desktop"
           control="$HOME/.local/share/dbus-1/services/io.github.fariszr.Selo.Control.service"
-          if grep -q 'Selo.Control.service' Casks/selo-cli.rb; then
+          if grep -q 'Selo.Control.service' Casks/selo.rb; then
             grep -q "/home/linuxbrew/.linuxbrew/bin/selo service control" "$control"
           fi
           selo service disable
           test -f "$HOME/.config/selo/service-disabled"
-          brew reinstall --cask selo-cli
+          brew reinstall --cask selo
           test -f "$HOME/.config/systemd/user/selo.service"
           test -f "$HOME/.config/selo/service-disabled"
-          brew uninstall --cask selo-cli
+          brew uninstall --cask selo
           test ! -e "$HOME/.config/systemd/user/selo.service"
           test ! -e "$control"
           rm -rf "$HOME/.config/selo"

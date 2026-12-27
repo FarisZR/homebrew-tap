@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+from textwrap import indent
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -76,17 +77,11 @@ PROJECTS = {
         "repo": "FarisZR/selo",
         "name": "Selo",
         "description": "Send files between your paired devices",
-        "assets": {"macos": "Selo-macOS.dmg"},
-    },
-    "selo-cli": {
-        "repo": "FarisZR/selo",
-        "name": "Selo CLI",
-        "description": "Headless CLI and background service for the Selo device network",
+        "macos_asset": "Selo-macOS.dmg",
         "assets": {
             "arm64_linux": "selo-cli-linux-arm64.tar.gz",
             "x86_64_linux": "selo-cli-linux-x86_64.tar.gz",
         },
-        "selo_cli": True,
     },
 }
 PROJECTS["knocker-gnome@main"] = {
@@ -117,9 +112,9 @@ def latest_release(repo, tag=None):
     return github_json(f"{repo}/releases/tags/build-{commit['sha']}")
 
 
-def selo_release(project, releases):
+def selo_release(releases, names):
     # The Mac image and Linux tarballs may arrive at different times or skip a tag.
-    required = set(project["assets"].values())
+    required = set(names)
     candidates = []
     for release in releases:
         tag = release["tag_name"]
@@ -146,7 +141,16 @@ def asset_checksum(asset, expected_url):
     return checksum.hexdigest()
 
 
-def render_cask(token, release):
+def render_selo(releases):
+    project = PROJECTS["selo"]
+    linux = selo_release(releases, project["assets"].values())
+    mac = selo_release(releases, [project["macos_asset"]])
+    if not linux:
+        raise ValueError("No complete Linux release for Selo")
+    return render_cask("selo", linux, mac)
+
+
+def render_cask(token, release, mac=None):
     project = PROJECTS[token]
     tag = release.get("tag_name", "")
     main_channel = project.get("release") == "@main"
@@ -197,30 +201,18 @@ def render_cask(token, release):
             "end", "",
         ])
     if token == "selo":
-        return "\n".join([
-            'cask "selo" do',
-            f'  version "{version}"',
-            f'  sha256 "{checksums["macos"]}"',
-            "",
-            f'  url "https://github.com/{project["repo"]}/releases/download/{tag}/Selo-macOS.dmg"',
-            f'  name "{project["name"]}"',
-            f'  desc "{project["description"]}"',
-            f'  homepage "https://github.com/{project["repo"]}"',
-            "",
-            "  auto_updates true",
-            '  depends_on macos: :sonoma',
-            "",
-            '  app "Selo.app"',
-            '  binary "#{appdir}/Selo.app/Contents/Helpers/selo"',
-            "end", "",
-        ])
-    if project.get("selo_cli"):
         # Pre-Flatpak releases have only the daemon activation file.
         services = ["io.github.fariszr.Selo.service"]
         if "selo-repository-inputs.tar" in assets:
             services.append("io.github.fariszr.Selo.Control.service")
-        return "\n".join([
-            f'cask "{token}" do',
+        header = [
+            'cask "selo" do',
+            f'  name "{project["name"]}"',
+            f'  desc "{project["description"]}"',
+            f'  homepage "https://github.com/{project["repo"]}"',
+            "",
+        ]
+        linux = [
             '  arch arm: "arm64", intel: "x86_64"',
             "",
             f'  version "{version}"',
@@ -228,11 +220,6 @@ def render_cask(token, release):
             f'         x86_64_linux: "{checksums["x86_64_linux"]}"',
             "",
             f'  url "https://github.com/{project["repo"]}/releases/download/{tag}/selo-cli-linux-#{{arch}}.tar.gz"',
-            f'  name "{project["name"]}"',
-            f'  desc "{project["description"]}"',
-            f'  homepage "https://github.com/{project["repo"]}"',
-            "",
-            "  depends_on :linux",
             "",
             '  binary "selo"',
             *(f'  artifact "data/{service}",\n'
@@ -290,6 +277,33 @@ def render_cask(token, release):
             "    Get the GNOME app, Quick Settings and Files menu with Flatpak.",
             "      https://github.com/FarisZR/selo#install-on-linux",
             "  EOS",
+        ]
+        if mac is None:
+            return "\n".join([*header, "  depends_on :linux", "", *linux, "end", ""])
+
+        image = project["macos_asset"]
+        mac_tag = mac["tag_name"]
+        if selo_release([mac], [image]) is None:
+            raise ValueError("Expected a stable Selo disk image")
+        url = f"https://github.com/{project['repo']}/releases/download/{mac_tag}/{image}"
+        digest = asset_checksum(next(a for a in mac["assets"] if a["name"] == image), url)
+        return "\n".join([
+            *header,
+            "  on_macos do",
+            f'    version "{mac_tag[1:]}"',
+            f'    sha256 "{digest}"',
+            f'    url "{url}"',
+            "",
+            "    auto_updates true",
+            "    depends_on macos: :sonoma",
+            "",
+            '    app "Selo.app"',
+            '    binary "#{appdir}/Selo.app/Contents/Helpers/selo"',
+            "  end",
+            "",
+            "  on_linux do",
+            indent("\n".join(linux), "  "),
+            "  end",
             "end", "",
         ])
     arch = 'arch arm: "aarch64", intel: "x86_64"' if token == "komodo-agentic-cli" else 'arch arm: "arm64", intel: "x86_64"'
@@ -322,18 +336,13 @@ def main():
     # updates the tap. Every trigger re-reads all latest releases, so old or
     # coalesced dispatch events cannot select an old tag or arbitrary repository.
     rendered = {}
-    selo_releases = None
     for token, project in PROJECTS.items():
-        if project["repo"] == "FarisZR/selo":
-            if selo_releases is None:
-                selo_releases = github_json("FarisZR/selo/releases?per_page=100")
-            release = selo_release(project, selo_releases)
-            if release is None:
-                print(f"No complete release for {token} yet. Leaving the cask unchanged.")
-                continue
+        if token == "selo":
+            releases = github_json(f"{project['repo']}/releases?per_page=100")
+            rendered[token] = render_selo(releases)
         else:
             release = latest_release(project["repo"], project.get("release"))
-        rendered[token] = render_cask(token, release)
+            rendered[token] = render_cask(token, release)
     for token, content in rendered.items():
         path = ROOT / "Casks" / f"{token}.rb"
         path.parent.mkdir(parents=True, exist_ok=True)

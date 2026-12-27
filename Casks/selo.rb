@@ -1,4 +1,10 @@
-cask "selo-cli" do
+cask "selo" do
+  name "Selo"
+  desc "Send files between your paired devices"
+  homepage "https://github.com/FarisZR/selo"
+
+  depends_on :linux
+
   arch arm: "arm64", intel: "x86_64"
 
   version "0.6.0"
@@ -6,11 +12,6 @@ cask "selo-cli" do
          x86_64_linux: "7b180e6b3d9f1416ff775b301d25f4e04dcb7925764cc9d00e8115c8e7b73e1f"
 
   url "https://github.com/FarisZR/selo/releases/download/v0.6.0/selo-cli-linux-#{arch}.tar.gz"
-  name "Selo CLI"
-  desc "Headless CLI and background service for the Selo device network"
-  homepage "https://github.com/FarisZR/selo"
-
-  depends_on :linux
 
   binary "selo"
   artifact "data/io.github.fariszr.Selo.service",
