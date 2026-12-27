@@ -187,6 +187,14 @@ class ReleaseValidation(unittest.TestCase):
         self.assertNotIn("Selo.app", linux_part)
         self.assertNotIn("dmg", linux_part)
 
+    def test_selo_keeps_mac_installs_after_a_page_of_linux_only_releases(self):
+        linux = [release("selo", f"v2.0.{i}") for i in range(100)]
+        with patch.object(updater, "github_json", side_effect=[linux, [self.mac_release("v1.9.0")]]) as fetch:
+            cask = updater.render_selo(updater.all_releases("FarisZR/selo"))
+        self.assertEqual(fetch.call_args_list[1].args, ("FarisZR/selo/releases?per_page=100&page=2",))
+        self.assertIn('/v1.9.0/Selo-macOS.dmg"', cask)
+        self.assertIn('/v2.0.99/selo-cli-linux-', cask)
+
     def test_selo_has_no_mac_fallback_or_external_download(self):
         linux = release("selo")
         cask = updater.render_selo([linux])

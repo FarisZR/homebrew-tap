@@ -112,6 +112,17 @@ def latest_release(repo, tag=None):
     return github_json(f"{repo}/releases/tags/build-{commit['sha']}")
 
 
+def all_releases(repo):
+    releases = []
+    page = 1
+    while True:
+        batch = github_json(f"{repo}/releases?per_page=100&page={page}")
+        releases.extend(batch)
+        if len(batch) < 100:
+            return releases
+        page += 1
+
+
 def selo_release(releases, names):
     # The Mac image and Linux tarballs may arrive at different times or skip a tag.
     required = set(names)
@@ -338,8 +349,7 @@ def main():
     rendered = {}
     for token, project in PROJECTS.items():
         if token == "selo":
-            releases = github_json(f"{project['repo']}/releases?per_page=100")
-            rendered[token] = render_selo(releases)
+            rendered[token] = render_selo(all_releases(project["repo"]))
         else:
             release = latest_release(project["repo"], project.get("release"))
             rendered[token] = render_cask(token, release)
