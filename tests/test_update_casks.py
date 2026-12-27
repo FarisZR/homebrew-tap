@@ -148,8 +148,77 @@ class ReleaseValidation(unittest.TestCase):
         self.assertIn('version "2.2.0-agentic"', cask)
         self.assertIn('binary "km-#{arch}", target: "km"', cask)
 
+    def mac_release(self, tag):
+        data = release("selo", tag)
+        data["assets"] = [{
+            "name": "Selo-macOS.dmg", "state": "uploaded", "digest": "sha256:" + "c" * 64,
+            "browser_download_url": f"https://github.com/FarisZR/selo/releases/download/{tag}/Selo-macOS.dmg",
+        }]
+        return data
+
+    def test_selo_keeps_platform_versions_and_install_steps_separate(self):
+        older = self.mac_release("v1.9.0")
+        mac = self.mac_release("v1.10.0")
+        linux = release("selo", "v1.11.0")
+        for asset in linux["assets"]:
+            if asset["name"] == "selo-cli-linux-x86_64.tar.gz":
+                asset["digest"] = "sha256:" + "b" * 64
+        incomplete = release("selo", "v1.12.0")
+        incomplete["assets"].pop()
+        pending = self.mac_release("v1.13.0")
+        pending["assets"][0]["state"] = "new"
+        items = [older, mac, linux, incomplete, pending, dict(mac, tag_name="macos-updates"),
+                 dict(self.mac_release("v1.14.0"), draft=True), dict(self.mac_release("v1.15.0"), prerelease=True)]
+        cask = updater.render_selo(items)
+        self.assertEqual(cask.count('cask "selo" do'), 1)
+        apple, linux_part = cask.split("  on_linux do")
+        self.assertIn("on_macos do", apple)
+        self.assertIn("depends_on macos: :sonoma", apple)
+        self.assertIn('version "1.10.0"', apple)
+        self.assertIn('/v1.10.0/Selo-macOS.dmg"', apple)
+        self.assertIn("c" * 64, apple)
+        self.assertIn('auto_updates true', apple)
+        self.assertIn('app "Selo.app"', apple)
+        self.assertIn('binary "#{appdir}/Selo.app/Contents/Helpers/selo"', apple)
+        self.assertNotIn("linux", apple)
+        self.assertNotIn("systemd", apple)
+        self.assertIn('version "1.11.0"', linux_part)
+        self.assertIn('/v1.11.0/selo-cli-linux-#{arch}.tar.gz', linux_part)
+        self.assertRegex(linux_part, r'arm64_linux:\s+"a{64}"')
+        self.assertRegex(linux_part, r'x86_64_linux:\s+"b{64}"')
+        self.assertIn('binary "selo"', linux_part)
+        self.assertNotIn("auto_updates", linux_part)
+        self.assertNotIn("Selo.app", linux_part)
+        self.assertNotIn("dmg", linux_part)
+
+    def test_selo_keeps_mac_installs_after_a_page_of_linux_only_releases(self):
+        linux = [release("selo", f"v2.0.{i}") for i in range(100)]
+        with patch.object(updater, "github_json", side_effect=[linux, [self.mac_release("v1.9.0")]]) as fetch:
+            cask = updater.render_selo(updater.all_releases("FarisZR/selo"))
+        self.assertEqual(fetch.call_args_list[1].args, ("FarisZR/selo/releases?per_page=100&page=2",))
+        self.assertIn('/v1.9.0/Selo-macOS.dmg"', cask)
+        self.assertIn('/v2.0.99/selo-cli-linux-', cask)
+
+    def test_selo_has_no_mac_fallback_or_external_download(self):
+        linux = release("selo")
+        cask = updater.render_selo([linux])
+        self.assertIn("depends_on :linux", cask)
+        self.assertNotIn("on_macos", cask)
+        mac = self.mac_release("v1.2.3")
+        with self.assertRaises(ValueError):
+            updater.render_selo([mac])
+        mac["assets"][0]["browser_download_url"] = linux["assets"][0]["browser_download_url"]
+        with self.assertRaises(ValueError):
+            updater.render_selo([linux, mac])
+
+    def test_selo_retired_linux_token_is_a_rename(self):
+        import json
+        renames = json.loads((updater.ROOT / "cask_renames.json").read_text())
+        self.assertEqual(renames["selo-cli"], "selo")
+        self.assertNotIn("selo-cli", updater.PROJECTS)
+
     def test_selo_cli_supports_pre_flatpak_releases(self):
-        cli = updater.render_cask("selo-cli", release("selo-cli", "v0.3.0"))
+        cli = updater.render_cask("selo", release("selo", "v0.3.0"))
         self.assertIn('version "0.3.0"', cli)
         self.assertIn('selo-cli-linux-#{arch}.tar.gz"', cli)
         self.assertIn('binary "selo"', cli)
@@ -173,18 +242,18 @@ class ReleaseValidation(unittest.TestCase):
         self.assertNotIn("selo-app", cli)
         self.assertNotIn("nautilus", cli)
 
-        cli_missing = release("selo-cli", "v0.3.0")
+        cli_missing = release("selo", "v0.3.0")
         cli_missing["assets"].pop()
         with self.assertRaisesRegex(ValueError, "missing"):
-            updater.render_cask("selo-cli", cli_missing)
+            updater.render_cask("selo", cli_missing)
 
         self.assertNotIn("Selo.Control.service", cli)
         self.assertNotIn("selo-gnome", updater.PROJECTS)
 
     def test_selo_installs_control_service_with_flatpak_releases(self):
-        data = release("selo-cli")
+        data = release("selo")
         data["assets"].append({"name": "selo-repository-inputs.tar"})
-        cli = updater.render_cask("selo-cli", data)
+        cli = updater.render_cask("selo", data)
         self.assertIn('target: "~/.local/share/dbus-1/services/io.github.fariszr.Selo.Control.service"', cli)
         self.assertIn('inreplace "data/io.github.fariszr.Selo.Control.service", "/usr/bin/selo", "{{HOMEBREW_PREFIX}}/bin/selo"', cli)
         self.assertNotIn("selo-app", cli)
