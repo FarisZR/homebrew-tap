@@ -99,28 +99,17 @@ jobs:
           test ! -e "$extension"
           test ! -e "$HOME/.local/share/nautilus-python/extensions/selo-nautilus.py"
           test ! -e "$HOME/.local/share/applications/io.github.fariszr.Selo.desktop"
-          brew uninstall --cask selo-cli
-          test ! -e "$HOME/.config/systemd/user/selo.service"
-          # One-command desktop install pulls in selo-cli automatically.
-          brew install --cask selo-gnome
-          selo --help
-          selo service status
+          control="$HOME/.local/share/dbus-1/services/io.github.fariszr.Selo.Control.service"
+          if grep -q 'Selo.Control.service' Casks/selo-cli.rb; then
+            grep -q "/home/linuxbrew/.linuxbrew/bin/selo service control" "$control"
+          fi
           selo service disable
           test -f "$HOME/.config/selo/service-disabled"
-          test -f "$HOME/.config/systemd/user/selo.service"
-          test -f "$extension/extension.js"
-          test -f "$HOME/.local/share/nautilus-python/extensions/selo-nautilus.py"
-          grep -q "/home/linuxbrew/.linuxbrew/bin/selo-app" "$HOME/.local/share/applications/io.github.fariszr.Selo.desktop"
-          brew reinstall --cask selo-gnome
-          test -f "$extension/extension.js"
-          test -f "$HOME/.config/selo/service-disabled"
-          brew uninstall --cask selo-gnome
-          test ! -e "$extension"
-          test -f "$HOME/.config/systemd/user/selo.service"
           brew reinstall --cask selo-cli
           test -f "$HOME/.config/systemd/user/selo.service"
           test -f "$HOME/.config/selo/service-disabled"
           brew uninstall --cask selo-cli
           test ! -e "$HOME/.config/systemd/user/selo.service"
+          test ! -e "$control"
           rm -rf "$HOME/.config/selo"
           brew uninstall --cask komodo-agentic-cli knocker-cli

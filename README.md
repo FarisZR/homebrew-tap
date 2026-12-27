@@ -24,7 +24,6 @@ brew install --cask whisper-stt-gnome-extension
 brew install --cask knocker-gnome
 brew install --cask jabra-gnome-integration
 brew install --cask selo-cli
-brew install --cask selo-gnome
 ```
 
 | Package | Command | Project and usage |
@@ -36,7 +35,6 @@ brew install --cask selo-gnome
 | `knocker-gnome` | Stable GNOME Quick Settings | [Knocker GNOME Extension](https://github.com/FarisZR/knocker-gnome) |
 | `knocker-gnome@main` | Latest main commit | [Development prerelease](https://github.com/FarisZR/knocker-gnome/releases/tag/%40main) |
 | `selo-cli` | `selo` | [Selo](https://github.com/FarisZR/selo) headless CLI & service |
-| `selo-gnome` | `selo-app`, GNOME integration | [Selo](https://github.com/FarisZR/selo) GNOME Quick Settings, app & Files menu |
 
 The dictation extension requires GNOME Shell 49, 50 or 51. It installs into
 `~/.local/share/gnome-shell/extensions/whisper-stt@fariszr.com` for the user
@@ -73,21 +71,15 @@ Back up an existing manual installation before installing the cask, then log out
 and back in and run `gnome-extensions enable jabra-integration@fariszr.com`.
 See the project README for GSettings commands; there is no preferences window.
 
-Selo offers a one-command GNOME desktop install and a separate headless CLI
-package for servers and agents:
+Selo’s `selo-cli` installs the CLI, systemd user service and D-Bus activation
+files. The service starts automatically. Use `selo service status`,
+`selo service disable` or `selo service enable` to manage it. On headless
+servers, keep it running after logout with `loginctl enable-linger "$USER"`.
 
-- `selo-gnome` installs `selo-cli` (and automatically starts `selo.service`),
-  the GTK 4 / libadwaita `selo-app` window, the GNOME Shell Quick Settings
-  extension (GNOME Shell 48–51), and the Files ("Send to") context menu. Turn
-  the service off anytime from Preferences or with `selo service disable`.
-  For the Files context menu, install your distribution's `nautilus-python`
-  package and restart Files (`nautilus -q`).
-
-- `selo-cli` (standalone for headless servers) installs only the `selo` binary,
-  the `selo.service` systemd user unit, and its D-Bus activation file, and sets
-  up and starts `selo.service` automatically. Check or toggle it anytime with
-  `selo service status|disable|enable`. On headless servers, keep it running
-  after logout with `loginctl enable-linger "$USER"`.
+The [Selo GNOME app](https://github.com/FarisZR/selo#install-on-linux)
+ships through Flatpak, including Quick Settings and the Files menu. If you
+used the old cask, remove it with `brew uninstall --cask selo-gnome` and
+keep `selo-cli` installed. Your devices and transfers stay with the service.
 
 ## Update
 

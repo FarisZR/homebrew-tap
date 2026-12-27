@@ -65,7 +65,7 @@ cask "selo-cli" do
       loginctl enable-linger "$USER"
     Join your device network with:
       selo pair
-    For GNOME desktop integration (which also installs selo-cli), run:
-      brew install --cask fariszr/tap/selo-gnome
+    Get the GNOME app, Quick Settings and Files menu with Flatpak.
+      https://github.com/FarisZR/selo#install-on-linux
   EOS
 end
