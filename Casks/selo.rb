@@ -7,21 +7,24 @@ cask "selo" do
 
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.6.0"
-  sha256 arm64_linux:  "be4075b19a764b3c05b8a7c1c42a856a44ebc28284d5e8febc87f2620d5ba788",
-         x86_64_linux: "7b180e6b3d9f1416ff775b301d25f4e04dcb7925764cc9d00e8115c8e7b73e1f"
+  version "0.7.0"
+  sha256 arm64_linux:  "e449dff48d79adfc509d9e25478d1916479734a8ff73c5030638c59d90dc43e5",
+         x86_64_linux: "333521a159d770250a241b9a509a02fd8277affeadf9927edb403fb790cb37fe"
 
-  url "https://github.com/FarisZR/selo/releases/download/v0.6.0/selo-cli-linux-#{arch}.tar.gz"
+  url "https://github.com/FarisZR/selo/releases/download/v0.7.0/selo-cli-linux-#{arch}.tar.gz"
 
   binary "selo"
   artifact "data/io.github.fariszr.Selo.service",
            target: "~/.local/share/dbus-1/services/io.github.fariszr.Selo.service"
+  artifact "data/io.github.fariszr.Selo.Control.service",
+           target: "~/.local/share/dbus-1/services/io.github.fariszr.Selo.Control.service"
   artifact "data/selo.service",
            target: "~/.config/systemd/user/selo.service"
 
   preflight_steps do
     inreplace "data/selo.service", "/usr/bin/selo", "{{HOMEBREW_PREFIX}}/bin/selo"
     inreplace "data/io.github.fariszr.Selo.service", "/usr/bin/selo", "{{HOMEBREW_PREFIX}}/bin/selo"
+    inreplace "data/io.github.fariszr.Selo.Control.service", "/usr/bin/selo", "{{HOMEBREW_PREFIX}}/bin/selo"
   end
 
   postflight_steps do
