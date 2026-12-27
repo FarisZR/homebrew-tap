@@ -4,8 +4,8 @@ Homebrew packages for projects maintained by [FarisZR](https://github.com/FarisZ
 
 ## Setup
 
-Requires [Homebrew](https://brew.sh) 6 or newer. Current packages support Linux
-x86_64 and ARM64.
+Requires [Homebrew](https://brew.sh) 6 or newer. Linux packages support x86_64
+and ARM64. Selo also supports macOS 14 or newer on Intel and Apple silicon.
 
 ```bash
 brew update
@@ -15,7 +15,17 @@ brew trust fariszr/tap
 
 ## Install
 
-Install the packages you want:
+On macOS, once the first stable Selo disk image is published, run
+
+```bash
+brew install --cask fariszr/tap/selo
+```
+
+The cask installs Selo.app and links its bundled `selo` command. Open Selo to
+allow its background agent. The app handles updates for both. The tap follows
+the newest stable GitHub release with a complete download for each platform.
+
+On Linux, install the packages you want.
 
 ```bash
 brew install --cask knocker-cli
@@ -34,6 +44,7 @@ brew install --cask selo-cli
 | `jabra-gnome-integration` | Jabra headset integration | [Jabra GNOME Integration](https://github.com/FarisZR/jabra-gnome-integration) |
 | `knocker-gnome` | Stable GNOME Quick Settings | [Knocker GNOME Extension](https://github.com/FarisZR/knocker-gnome) |
 | `knocker-gnome@main` | Latest main commit | [Development prerelease](https://github.com/FarisZR/knocker-gnome/releases/tag/%40main) |
+| `selo` (macOS) | `selo` | [Selo for Mac](https://github.com/FarisZR/selo#install-on-macos) and bundled CLI |
 | `selo-cli` | `selo` | [Selo](https://github.com/FarisZR/selo) headless CLI & service |
 
 The dictation extension requires GNOME Shell 49, 50 or 51. It installs into

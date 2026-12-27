@@ -148,6 +148,37 @@ class ReleaseValidation(unittest.TestCase):
         self.assertIn('version "2.2.0-agentic"', cask)
         self.assertIn('binary "km-#{arch}", target: "km"', cask)
 
+    def test_selo_mac_app_and_command_come_from_one_signed_image(self):
+        mac = updater.render_cask("selo", release("selo"))
+        self.assertIn('depends_on macos: :sonoma', mac)
+        self.assertIn('/v1.2.3/Selo-macOS.dmg"', mac)
+        self.assertIn('auto_updates true', mac)
+        self.assertIn('app "Selo.app"', mac)
+        self.assertIn('binary "#{appdir}/Selo.app/Contents/Helpers/selo"', mac)
+        self.assertNotIn("linux", mac)
+        self.assertNotIn("systemd", mac)
+        self.assertIn("depends_on :linux", updater.render_cask("selo-cli", release("selo-cli")))
+        for token, wrong in (("selo", "selo-cli"), ("selo-cli", "selo")):
+            with self.assertRaises(ValueError):
+                updater.render_cask(token, release(wrong))
+
+    def test_selo_selects_latest_complete_stable_release_per_platform(self):
+        mac = release("selo", "v1.9.0")
+        newer = release("selo", "v1.10.0")
+        linux = release("selo-cli", "v1.11.0")
+        incomplete = release("selo-cli", "v1.12.0")
+        incomplete["assets"].pop()
+        pending = release("selo", "v1.13.0")
+        pending["assets"][0]["state"] = "new"
+        items = [mac, newer, linux, incomplete, pending, dict(pending, tag_name="macos-updates"),
+                 dict(release("selo", "v1.14.0"), draft=True), dict(release("selo", "v1.15.0"), prerelease=True)]
+        self.assertIs(updater.selo_release(updater.PROJECTS["selo"], items), newer)
+        self.assertIs(updater.selo_release(updater.PROJECTS["selo-cli"], items), linux)
+        self.assertIsNone(updater.selo_release(updater.PROJECTS["selo"], [linux]))
+        newer["assets"][0]["browser_download_url"] = linux["assets"][0]["browser_download_url"]
+        with self.assertRaises(ValueError):
+            updater.render_cask("selo", newer)
+
     def test_selo_cli_supports_pre_flatpak_releases(self):
         cli = updater.render_cask("selo-cli", release("selo-cli", "v0.3.0"))
         self.assertIn('version "0.3.0"', cli)

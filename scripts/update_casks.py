@@ -72,6 +72,12 @@ PROJECTS = {
             "configuration": "Configure extension preferences in:",
         },
     },
+    "selo": {
+        "repo": "FarisZR/selo",
+        "name": "Selo",
+        "description": "Send files between your paired devices",
+        "assets": {"macos": "Selo-macOS.dmg"},
+    },
     "selo-cli": {
         "repo": "FarisZR/selo",
         "name": "Selo CLI",
@@ -109,6 +115,20 @@ def latest_release(repo, tag=None):
     if commit.get("type") != "commit" or not re.fullmatch(r"[0-9a-f]{40}", commit.get("sha", "")):
         raise ValueError("Main channel must reference a commit")
     return github_json(f"{repo}/releases/tags/build-{commit['sha']}")
+
+
+def selo_release(project, releases):
+    # The Mac image and Linux tarballs may arrive at different times or skip a tag.
+    required = set(project["assets"].values())
+    candidates = []
+    for release in releases:
+        tag = release["tag_name"]
+        if release["draft"] or release["prerelease"] or not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+            continue
+        uploaded = {a["name"] for a in release["assets"] if a.get("state") == "uploaded"}
+        if required <= uploaded:
+            candidates.append(release)
+    return max(candidates, key=lambda r: tuple(map(int, r["tag_name"][1:].split("."))), default=None)
 
 
 def asset_checksum(asset, expected_url):
@@ -174,6 +194,24 @@ def render_cask(token, release):
               if extension.get("configuration") else []),
             "    After upgrading, log out and back in to load the new build.",
             "  EOS",
+            "end", "",
+        ])
+    if token == "selo":
+        return "\n".join([
+            'cask "selo" do',
+            f'  version "{version}"',
+            f'  sha256 "{checksums["macos"]}"',
+            "",
+            f'  url "https://github.com/{project["repo"]}/releases/download/{tag}/Selo-macOS.dmg"',
+            f'  name "{project["name"]}"',
+            f'  desc "{project["description"]}"',
+            f'  homepage "https://github.com/{project["repo"]}"',
+            "",
+            "  auto_updates true",
+            '  depends_on macos: :sonoma',
+            "",
+            '  app "Selo.app"',
+            '  binary "#{appdir}/Selo.app/Contents/Helpers/selo"',
             "end", "",
         ])
     if project.get("selo_cli"):
@@ -283,8 +321,19 @@ def main():
     # Render everything before writing: an incomplete release never partially
     # updates the tap. Every trigger re-reads all latest releases, so old or
     # coalesced dispatch events cannot select an old tag or arbitrary repository.
-    rendered = {token: render_cask(token, latest_release(project["repo"], project.get("release")))
-                for token, project in PROJECTS.items()}
+    rendered = {}
+    selo_releases = None
+    for token, project in PROJECTS.items():
+        if project["repo"] == "FarisZR/selo":
+            if selo_releases is None:
+                selo_releases = github_json("FarisZR/selo/releases?per_page=100")
+            release = selo_release(project, selo_releases)
+            if release is None:
+                print(f"No complete release for {token} yet. Leaving the cask unchanged.")
+                continue
+        else:
+            release = latest_release(project["repo"], project.get("release"))
+        rendered[token] = render_cask(token, release)
     for token, content in rendered.items():
         path = ROOT / "Casks" / f"{token}.rb"
         path.parent.mkdir(parents=True, exist_ok=True)
