@@ -1,8 +1,8 @@
 cask "selo-gnome" do
-  version "0.3.0"
-  sha256 "612eec6bb5a693522dcc3d24845c6b7bcb8a043bb153baddd612ea1d24bf4fb8"
+  version "0.4.0"
+  sha256 "730380fa85e9f865d5a885491a9c75f2bf5172023651c4bf9477f7f79f470a39"
 
-  url "https://github.com/FarisZR/selo/releases/download/v0.3.0/selo-gnome.tar.gz"
+  url "https://github.com/FarisZR/selo/releases/download/v0.4.0/selo-gnome.tar.gz"
   name "Selo GNOME Integration"
   desc "GNOME Quick Settings, desktop app, and Files menu for Selo"
   homepage "https://github.com/FarisZR/selo"
