@@ -1,11 +1,11 @@
 cask "selo-cli" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.4.0"
-  sha256 arm64_linux:  "94ba4355ab195b32319295de1652311511906ced139099cbc55d883d6d5fd872",
-         x86_64_linux: "8e3468685a00ef65eccbfc36f8cf1748de19a4037e6f621974789a17a7f86705"
+  version "0.5.0"
+  sha256 arm64_linux:  "ac1105cf2406a409db6c7125e64b1abdde9f3bd4233683b4c03fddc59b061032",
+         x86_64_linux: "1d2724cb5fcc21c47cd50602a8fb4df0c82f7a28226a0d45a75bf8b5873280da"
 
-  url "https://github.com/FarisZR/selo/releases/download/v0.4.0/selo-cli-linux-#{arch}.tar.gz"
+  url "https://github.com/FarisZR/selo/releases/download/v0.5.0/selo-cli-linux-#{arch}.tar.gz"
   name "Selo CLI"
   desc "Headless CLI and background service for the Selo device network"
   homepage "https://github.com/FarisZR/selo"
