@@ -7,11 +7,11 @@ cask "selo" do
 
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.8.0"
-  sha256 arm64_linux:  "ffd25bf63e0dc5550110e845473ae7fd538f366325d20ebd4a77b210eb7b9816",
-         x86_64_linux: "a7f55534df91f2ef92e6ffca8d9a3f5e2145b174c0ff0eb9619ad818b9e0b949"
+  version "0.9.0"
+  sha256 arm64_linux:  "ba49e2f2a734becd959cce0774ddbdbe83b10ff57d186e5f8b9d265e1968d8fa",
+         x86_64_linux: "9613cbf670a60cd309b98fb1231c459a7394f25789c7f5b457e62bb28e884f4d"
 
-  url "https://github.com/FarisZR/selo/releases/download/v0.8.0/selo-cli-linux-#{arch}.tar.gz"
+  url "https://github.com/FarisZR/selo/releases/download/v0.9.0/selo-cli-linux-#{arch}.tar.gz"
 
   binary "selo"
   artifact "data/io.github.fariszr.Selo.service",
