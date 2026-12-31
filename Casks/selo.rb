@@ -4,9 +4,9 @@ cask "selo" do
   homepage "https://github.com/FarisZR/selo"
 
   on_macos do
-    version "0.10.0"
-    sha256 "d40f6bd082480a43a01dfca9a4f759ecd9cba49174b6fc69c75f75f45c231d11"
-    url "https://github.com/FarisZR/selo/releases/download/v0.10.0/Selo-macOS.dmg"
+    version "0.11.0"
+    sha256 "88e2dc296c03b1c38847dc5614e17dd8c7538c7501d196a82d39a0b45bcd1fc8"
+    url "https://github.com/FarisZR/selo/releases/download/v0.11.0/Selo-macOS.dmg"
 
     auto_updates true
     depends_on macos: :sonoma
@@ -18,11 +18,11 @@ cask "selo" do
   on_linux do
     arch arm: "arm64", intel: "x86_64"
 
-    version "0.10.0"
-    sha256 arm64_linux:  "b8fea414d3028284a7887741ceacdeaeef0e321fa8b67a4b879b9dab9cec95eb",
-           x86_64_linux: "7315c5a7f9b0925e22b4da2c6d926d3d25e4c9d93e0c4826e5e74e4b5eec011d"
+    version "0.11.0"
+    sha256 arm64_linux:  "cbda23a805107c3e8d85731b11b509468994af646faad032d835fce8e2d1b644",
+           x86_64_linux: "feea2d79b461fc3a89095d71ea8bd9cdd4caad4d9ea25528fe6b906f0e04ab6a"
 
-    url "https://github.com/FarisZR/selo/releases/download/v0.10.0/selo-cli-linux-#{arch}.tar.gz"
+    url "https://github.com/FarisZR/selo/releases/download/v0.11.0/selo-cli-linux-#{arch}.tar.gz"
 
     binary "selo"
     artifact "data/io.github.fariszr.Selo.service",
